@@ -1,4 +1,4 @@
-# TOKYO<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -129,9 +129,12 @@ function hm(s){var p=(s||"0:0").split(":");return +p[0]*60+ +p[1]}
 function fm(n){n=Math.max(0,Math.round(n));var h=Math.floor(n/60),m=n%60;return("0"+h).slice(-2)+":"+("0"+m).slice(-2)}
 function dur(n){return n>=60?Math.floor(n/60)+" 小時"+(n%60?" "+n%60+" 分":""):n+" 分"}
 function short(s){return String(s).split(/[：:（(，、 ,]/)[0].slice(0,12)}
-function build(){return D.map(function(d,di){var rows=d.pl?d.pl[0].i:d.p,out=[];rows.forEach(function(r,i){out.push({k:"s",id:uid(),t:r[0],n:r[1],hl:r[2]?1:0});if(i<rows.length-1){var m=/^(\D+)(\d+)$/.exec(TR[di][i]||"步行10");out.push({k:"t",id:uid(),m:m[1],min:+m[2]})}});return out})}
+function build(){return mf(D.map(function(d,di){var rows=d.pl?d.pl[0].i:d.p,out=[];rows.forEach(function(r,i){out.push({k:"s",id:uid(),t:r[0],n:r[1],hl:r[2]?1:0});if(i<rows.length-1){var m=/^(\D+)(\d+)$/.exec(TR[di][i]||"步行10");out.push({k:"t",id:uid(),m:m[1],min:+m[2]})}});return out}))}
+var FL={0:["桃園 TPE 起飛－19:10 抵達 OKA","19:10","抵達後領行李","OKA"],3:["OKA 起飛－12:40 抵達羽田 HND","12:40","抵達後領行李","羽田 HND"],9:["HND 起飛－13:25 抵達台北松山 TSA","13:25","","TSA"]};
+function mf(days){days.forEach(function(it,di){var f=FL[di];if(!f)return;for(var i=0;i<it.length-2;i++){if(it[i].k==="s"&&/起飛/.test(it[i].n)&&it[i+1].k==="t"&&it[i+1].m==="飛機"&&it[i+2].k==="s"&&/抵達/.test(it[i+2].n)){it[i].n=f[0];it[i].t2=f[1];it[i].a=f[3];it[i].hl=1;if(f[2])it[i].d=f[2];it.splice(i+1,2);break}}});return days}
 var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.days)S={days:build(),exp:[],wish:SEED.map(function(w){return{id:uid(),n:w[0],c:w[1],r:w[2],note:w[3]}}),rate:{v:0.2,stamp:""},wx:{stamp:"",d:{}},who:""};
+if(!S.v){mf(S.days);S.v=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var cur=DT.indexOf(today());if(cur<0)cur=3;var tab="home",fc="全部",fr="全部";
 function wxOf(i){var w=S.wx.d[i];if(w)return{hi:w.hi,lo:w.lo,p:w.p,t:w.t,live:1};var m=/(-?\d+)°\s*\/\s*(-?\d+)°/.exec(D[i].wx[1]);return{hi:+m[1],lo:+m[2],p:null,t:WK[i],live:0}}
@@ -164,9 +167,9 @@ function plan(){var it=S.days[cur],h="",i,w=wxOf(cur);
  function prevS(i){for(var j=i-1;j>=0;j--)if(it[j].k==="s")return it[j]}
  for(i=0;i<it.length;i++){var x=it[i],a='<span class="acts"><button class="sm" data-a="up" data-i="'+i+'" aria-label="上移">↑</button><button class="sm" data-a="dn" data-i="'+i+'" aria-label="下移">↓</button><button class="sm" data-a="ed" data-i="'+i+'" aria-label="編輯">✎</button><button class="sm" data-a="rm" data-i="'+i+'" aria-label="刪除">✕</button></span>';
   if(x.k==="s"){var n=nextS(i),st=x.stay;if(!st&&n&&!TKW.test(x.n)){var sum=0,j;for(j=i+1;j<it.length&&it[j]!==n;j++)if(it[j].k==="t")sum+=+it[j].min;var v=hm(n.t)-hm(x.t)-sum;if(v>=15)st="約 "+dur(v)}
-   h+='<div class="it"><div class="sp"><div class="row"><div><span class="tm'+(x.hl?" hl":"")+'">'+esc(x.t)+'</span> <b>'+esc(x.n)+'</b></div>'+a+'</div>'+(st?'<span class="tag st">停留 '+esc(st)+'</span>':"")+(x.d?'<span class="mute">'+esc(x.d)+'</span>':"")+'</div></div><div class="it" style="margin:2px 0"><button class="sm" data-a="at" data-i="'+i+'">＋ 交通段</button></div>'}
-  else{var p=prevS(i),q=nextS(i),dp=p&&(x.m==="飛機"||TKW.test(p.n))?p.t:q?fm(hm(q.t)-x.min):"";
-   h+='<div class="it t"><div class="tr"><div class="row"><div><span class="tag">'+esc(x.m)+'</span>約 '+esc(dur(+x.min))+(dp?' ・ 出發 <span class="tm'+(x.hl?" hl":"")+'">'+dp+'</span>':"")+'<br><span class="mute">'+esc(x.f||(p?short(p.n):""))+' → '+esc(x.to||(q?short(q.n):""))+(x.note?"｜"+esc(x.note):"")+'</span></div>'+a+'</div></div></div>'}}
+   h+='<div class="it"><div class="sp"><div class="row"><div><span class="tm'+(x.hl?" hl":"")+'">'+esc(x.t)+'</span> <b>'+esc(x.n)+'</b></div>'+a+'</div>'+(st||x.d?'<div class="row" style="align-items:center;margin-top:2px"><span class="mute">'+esc(x.d||"")+'</span>'+(st?'<span class="tag st" style="margin:0">停留 '+esc(st)+'</span>':"")+'</div>':"")+'</div></div><div class="it" style="margin:2px 0"><button class="sm" data-a="at" data-i="'+i+'">＋ 交通段</button></div>'}
+  else{var p=prevS(i),q=nextS(i),dp=p&&(x.m==="飛機"||TKW.test(p.n))?(p.t2||p.t):q?fm(hm(q.t)-x.min):"";
+   h+='<div class="it t"><div class="tr"><div class="row"><div><span class="tag">'+esc(x.m)+'</span>約 '+esc(dur(+x.min))+(dp?' ・ 出發 <span class="tm'+(x.hl?" hl":"")+'">'+dp+'</span>':"")+'<br><span class="mute">'+esc(x.f||(p?(p.a||short(p.n)):""))+' → '+esc(x.to||(q?short(q.n):""))+(x.note?"｜"+esc(x.note):"")+'</span></div>'+a+'</div></div></div>'}}
  var nt=D[cur].n;
  $("#p-plan").innerHTML=strip()+'<div class="card"><h2>'+D[cur].d+'（'+D[cur].w+'）'+esc(RN[RG[cur]])+'</h2><div>'+TXT[w.t]+' '+w.lo+'°–'+w.hi+'°C　降雨機率 '+(w.p==null?'—':w.p+'%')+(w.live?'':'<span class="mute">（氣候參考）</span>')+'</div><div class="mute">住宿：'+esc(HO[DH[cur]][1])+'</div></div><div class="tl">'+h+'</div><button class="btn" data-a="as">＋ 新增景點</button><div class="card"><details><summary>當日小提醒（交通・票券・必吃・必買）</summary>'+[["交通轉運","t"],["票券與費用","f"],["必吃","e"],["必買","b"]].map(function(z){return'<b>'+z[0]+'</b><ul>'+nt[z[1]].map(function(s){return'<li>'+esc(s)+'</li>'}).join("")+'</ul>'}).join("")+'</details></div><div class="mute"><button class="sm" data-a="reset">重設為預設行程</button></div>'}
 function opt(o){return Array.isArray(o)?o:[o,o]}
@@ -192,7 +195,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("button");i
  if(a==="up"&&i>0){var x=it[i];it[i]=it[i-1];it[i-1]=x}
  else if(a==="dn"&&i<it.length-1){var y=it[i];it[i]=it[i+1];it[i+1]=y}
  else if(a==="rm"){it.splice(i,1)}
- else if(a==="ed"){var o=it[i];if(o.k==="s")form("編輯景點",[["t","時間","time"],["n","名稱","text"],["d","備註（地點、提醒）","text"],["stay","預計停留（例：約 1 小時，空白＝自動）","text"],["hl","時間標示","sel",[["0","粉紅（一般）"],["1","螢光黃（搭車／重要）"]]]],o,function(r){o.t=r.t;o.n=r.n;o.d=r.d;o.stay=r.stay;o.hl=+r.hl;save();draw()});else form("編輯交通段",[["m","交通方式","sel",MODES],["min","預估時長（分鐘）","number"],["f","起點（空白＝上一個景點）","text"],["to","終點（空白＝下一個景點）","text"],["note","備註","text"],["hl","時間標示","sel",[["0","粉紅（一般）"],["1","螢光黃（搭車／重要）"]]]],o,function(r){o.hl=+r.hl;o.m=r.m;o.min=+r.min||0;o.f=r.f;o.to=r.to;o.note=r.note;save();draw()});return}
+ else if(a==="ed"){var o=it[i];if(o.k==="s")form("編輯景點",[["t","時間","time"],["n","名稱","text"],["d","備註（地點、提醒）","text"],["stay","預計停留（例：約 1 小時，空白＝自動）","text"],["t2","抵達時間（航班用，選填）","time"],["hl","時間標示","sel",[["0","粉紅（一般）"],["1","螢光黃（搭車／重要）"]]]],o,function(r){o.t=r.t;o.n=r.n;o.d=r.d;o.stay=r.stay;o.t2=r.t2;o.hl=+r.hl;save();draw()});else form("編輯交通段",[["m","交通方式","sel",MODES],["min","預估時長（分鐘）","number"],["f","起點（空白＝上一個景點）","text"],["to","終點（空白＝下一個景點）","text"],["note","備註","text"],["hl","時間標示","sel",[["0","粉紅（一般）"],["1","螢光黃（搭車／重要）"]]]],o,function(r){o.hl=+r.hl;o.m=r.m;o.min=+r.min||0;o.f=r.f;o.to=r.to;o.note=r.note;save();draw()});return}
  else if(a==="at"){it.splice(i+1,0,{k:"t",id:uid(),m:"步行",min:10,hl:1});save();draw();return}
  else if(a==="as"){form("新增景點",[["t","時間","time"],["n","名稱","text"],["d","備註","text"]],{t:"12:00"},function(r){if(r.n){insSpot(cur,{k:"s",id:uid(),t:r.t,n:r.n,d:r.d});save();draw()}});return}
  else if(a==="reset"){form("重設 "+D[cur].d+" 的行程？",[],{},function(){S.days[cur]=build()[cur];save();draw()});return}
